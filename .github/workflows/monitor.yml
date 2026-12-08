@@ -30,6 +30,15 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
 
+      - name: Test iPhone notification
+        run: |
+          curl -f \
+            -H "Title: BR-KLASSIK Monitor Test" \
+            -H "Priority: high" \
+            -d "Congratulations! Your raffle monitor is connected successfully." \
+            "https://ntfy.sh/${{ secrets.NTFY_TOPIC }}"
+            
+
       - name: Save discovered raffles
         run: |
           git config user.name "Raffle Monitor"
