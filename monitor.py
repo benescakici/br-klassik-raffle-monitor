@@ -122,8 +122,9 @@ def save_location_cache(cache):
         json.dump(cache, file, indent=2, ensure_ascii=False)
 
 
+
 def get_location_candidates(title):
-    # Remove the date at the end, e.g. "am 13. Dezember".
+    # Remove the date at the end of the title.
     date_match = re.search(
         r"\s+am\s+\d{1,2}\.\s+[A-Za-zÄÖÜäöüß-]+"
         r"(?:\s+\d{4})?\s*$",
@@ -135,26 +136,49 @@ def get_location_candidates(title):
 
     candidates = []
 
-    # First try the text following the last location preposition.
-    markers = list(re.finditer(r"\b(?:im|in|am)\s+", prefix, re.IGNORECASE))
+    def add_candidate(value):
+        value = value.strip(" ,.-")
 
-    if markers:
-        marker = markers[-1]
-        candidate = prefix[marker.end():].strip(" ,.-")
+        # Remove German articles at the beginning.
+        value = re.sub(
+            r"^(?:der|die|das|dem|den|des)\s+",
+            "",
+            value,
+            flags=re.IGNORECASE
+        )
 
-        if candidate:
-            candidates.append(candidate)
+        if value and value.lower() not in {
+            item.lower() for item in candidates
+        }:
+            candidates.append(value)
+
+    # First: try phrases after location prepositions,
+    # starting with the last one in the title.
+    markers = list(re.finditer(
+        r"\b(?:im|in|am)\s+",
+        prefix,
+        re.IGNORECASE
+    ))
+
+    for marker in reversed(markers):
+        phrase = prefix[marker.end():].strip()
+        add_candidate(phrase)
+
+        words = phrase.split()
+
+        # Try shorter versions, preserving multi-word names.
+        for count in range(len(words) - 1, 0, -1):
+            add_candidate(" ".join(words[-count:]))
 
     # Fallback: try the last words before the date.
     words = prefix.split()
 
     for count in range(min(4, len(words)), 0, -1):
-        candidate = " ".join(words[-count:]).strip(" ,.-")
+        add_candidate(" ".join(words[-count:]))
 
-        if candidate and candidate not in candidates:
-            candidates.append(candidate)
+    return candidates[:15]
 
-    return candidates[:5]
+
 
 
 def find_bavarian_location(title):
@@ -162,10 +186,21 @@ def find_bavarian_location(title):
 
     cache = load_location_cache()
 
-    for candidate in get_location_candidates(title):
-        key = candidate.lower()
+    # Bavarian administrative districts.
+    bavarian_districts = {
+        "oberbayern",
+        "niederbayern",
+        "oberpfalz",
+        "oberfranken",
+        "mittelfranken",
+        "unterfranken",
+        "schwaben"
+    }
 
-        # Reuse a previous successful or unsuccessful lookup.
+    for candidate in get_location_candidates(title):
+        # v2 ensures older cached failures are checked again.
+        key = "v2:" + candidate.lower()
+
         if key in cache:
             result = cache[key]
 
@@ -175,8 +210,7 @@ def find_bavarian_location(title):
 
             continue
 
-        # Public Nominatim: maximum 4 requests per minute
-        # for recurring scripts.
+        # Respect the public Nominatim rate limit.
         wait = 15.1 - (time.monotonic() - _last_geocode_request)
 
         if _last_geocode_request and wait > 0:
@@ -207,18 +241,29 @@ def find_bavarian_location(title):
 
         for place in results:
             address = place.get("address", {})
+
             state = address.get("state", "").lower()
+            state_code = address.get("ISO3166-2-lvl4", "").upper()
+            district = address.get("state_district", "").lower()
 
-            if state in ("bayern", "freistaat bayern", "bavaria"):
-                match = {
-                    "name": place.get("name") or candidate,
-                    "display_name": place.get("display_name", candidate),
-                    "lat": place["lat"],
-                    "lon": place["lon"]
-                }
-                break
+            is_bavarian = (
+                state in ("bayern", "freistaat bayern", "bavaria")
+                or state_code == "DE-BY"
+                or district in bavarian_districts
+            )
 
-        # Save even unsuccessful searches to avoid repeating them.
+            if not is_bavarian:
+                continue
+
+            match = {
+                "name": place.get("name") or candidate,
+                "display_name": place.get("display_name", candidate),
+                "lat": place["lat"],
+                "lon": place["lon"]
+            }
+
+            break
+
         cache[key] = match
         save_location_cache(cache)
 
@@ -228,6 +273,7 @@ def find_bavarian_location(title):
 
     print("No verified Bavarian location found:", title)
     return None
+
 
 
 def notify(raffle):
