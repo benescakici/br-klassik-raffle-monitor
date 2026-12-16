@@ -4,5 +4,27 @@
     "display_name": "Ettal, Unterammergau (VGem), Landkreis Garmisch-Partenkirchen, Bayern, 82488, Deutschland",
     "lat": "47.5716452",
     "lon": "11.0055066"
-  }
+  },
+  "v2:isarphilharmonie": {
+    "name": "Isarphilharmonie",
+    "display_name": "Isarphilharmonie, 8, Hans-Preißinger-Straße, Sendlinger Feld, Sendling, München, Bayern, 81379, Deutschland",
+    "lat": "48.1114407",
+    "lon": "11.5536870"
+  },
+  "v2:schongau": {
+    "name": "Schongau",
+    "display_name": "Schongau, Landkreis Weilheim-Schongau, Bayern, 86956, Deutschland",
+    "lat": "47.8118973",
+    "lon": "10.8972133"
+  },
+  "v2:mã¼nchner prinzregententheater": null,
+  "v2:prinzregententheater": {
+    "name": "Prinzregententheater",
+    "display_name": "Prinzregententheater, 12, Prinzregentenplatz, Altbogenhausen, Bogenhausen, München, Bayern, 81675, Deutschland",
+    "lat": "48.1389662",
+    "lon": "11.6056214"
+  },
+  "v2:mit der kammeroper mã¼nchen": null,
+  "v2:kammeroper mã¼nchen": null,
+  "v2:mã¼nchen": null
 }
