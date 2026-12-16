@@ -26,5 +26,14 @@
   },
   "v2:mit der kammeroper mã¼nchen": null,
   "v2:kammeroper mã¼nchen": null,
-  "v2:mã¼nchen": null
+  "v2:mã¼nchen": null,
+  "v2:münchner prinzregententheater": null,
+  "v2:mit der kammeroper münchen": null,
+  "v2:kammeroper münchen": null,
+  "v2:münchen": {
+    "name": "München",
+    "display_name": "München, Bayern, Deutschland",
+    "lat": "48.1371079",
+    "lon": "11.5753822"
+  }
 }
