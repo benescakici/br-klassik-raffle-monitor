@@ -35,5 +35,17 @@
     "display_name": "München, Bayern, Deutschland",
     "lat": "48.1371079",
     "lon": "11.5753822"
+  },
+  "v2:bamberg": {
+    "name": "Bamberg",
+    "display_name": "Bamberg, Bayern, Deutschland",
+    "lat": "49.8916044",
+    "lon": "10.8868478"
+  },
+  "v2:concert": {
+    "name": "Concert Media GmbH & Co. KG",
+    "display_name": "Concert Media GmbH & Co. KG, 44, Dorfstraße, Breitensee, Herbstadt, Bad Königshofen i. Grabfeld (VGem), Landkreis Rhön-Grabfeld, Bayern, 97633, Deutschland",
+    "lat": "50.3531411",
+    "lon": "10.5454741"
   }
 }
